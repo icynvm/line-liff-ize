@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="description" content="Period Tracker - Predict your next cycles and sync with Google Calendar via LINE LIFF" />
+  <title>🌸 Period Tracker</title>
+
+  <!-- LINE LIFF SDK -->
+  <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ===== CSS Reset & Base ===== */
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --pink-50: #fef1f6;
+      --pink-100: #fde4ed;
+      --pink-200: #fbc8db;
+      --pink-300: #f9a0be;
+      --pink-400: #f472a0;
+      --pink-500: #ec4882;
+      --pink-600: #db2777;
+      --purple-50: #faf5ff;
+      --purple-100: #f0e4ff;
+      --purple-200: #e2ccff;
+      --gray-50: #fafafa;
+      --gray-100: #f5f5f5;
+      --gray-200: #e5e5e5;
+      --gray-300: #d4d4d4;
+      --gray-400: #a3a3a3;
+      --gray-500: #737373;
+      --gray-600: #525252;
+      --gray-700: #404040;
+      --gray-800: #262626;
+      --white: #ffffff;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+      --shadow-md: 0 4px 16px rgba(236, 72, 130, 0.08), 0 2px 8px rgba(0, 0, 0, 0.04);
+      --shadow-lg: 0 8px 32px rgba(236, 72, 130, 0.12), 0 4px 16px rgba(0, 0, 0, 0.06);
+      --shadow-glow: 0 0 40px rgba(236, 72, 130, 0.15);
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 20px;
+      --radius-xl: 28px;
+      --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(160deg, var(--pink-50) 0%, var(--purple-50) 40%, var(--pink-100) 100%);
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+      color: var(--gray-800);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* ===== Floating Decorative Circles ===== */
+    body::before,
+    body::after {
+      content: '';
+      position: fixed;
+      border-radius: 50%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    body::before {
+      width: 280px;
+      height: 280px;
+      background: radial-gradient(circle, rgba(251, 200, 219, 0.4) 0%, transparent 70%);
+      top: -80px;
+      right: -60px;
+      animation: float 8s ease-in-out infinite;
+    }
+
+    body::after {
+      width: 200px;
+      height: 200px;
+      background: radial-gradient(circle, rgba(226, 204, 255, 0.35) 0%, transparent 70%);
+      bottom: -40px;
+      left: -40px;
+      animation: float 10s ease-in-out infinite reverse;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-20px) scale(1.05); }
+    }
+
+    /* ===== Main Card ===== */
+    .card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 420px;
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      border-radius: var(--radius-lg);
+      padding: 36px 28px 32px;
+      box-shadow: var(--shadow-lg), var(--shadow-glow);
+      animation: cardEnter 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @keyframes cardEnter {
+      0% {
+        opacity: 0;
+        transform: translateY(30px) scale(0.97);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* ===== Header ===== */
+    .header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .header-icon {
+      font-size: 2.4rem;
+      display: block;
+      margin-bottom: 8px;
+      animation: bloom 2s ease-in-out infinite;
+    }
+
+    @keyframes bloom {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.12); }
+    }
+
+    .header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--gray-800);
+      letter-spacing: -0.02em;
+    }
+
+    .header p {
+      font-size: 0.82rem;
+      color: var(--gray-400);
+      margin-top: 6px;
+      font-weight: 400;
+    }
+
+    /* ===== Divider ===== */
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--pink-200), transparent);
+      margin-bottom: 28px;
+    }
+
+    /* ===== Form Fields ===== */
+    .field {
+      margin-bottom: 22px;
+      animation: fieldSlide 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .field:nth-child(1) { animation-delay: 0.15s; }
+    .field:nth-child(2) { animation-delay: 0.25s; }
+
+    @keyframes fieldSlide {
+      0% { opacity: 0; transform: translateY(12px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--gray-600);
+      margin-bottom: 8px;
+      letter-spacing: 0.01em;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      height: 50px;
+      padding: 0 16px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--gray-800);
+      background: var(--white);
+      border: 1.5px solid var(--gray-200);
+      border-radius: var(--radius-sm);
+      outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    .field input:hover,
+    .field select:hover {
+      border-color: var(--pink-200);
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--pink-400);
+      box-shadow: 0 0 0 3px rgba(244, 114, 160, 0.12);
+      background: var(--white);
+    }
+
+    /* Select arrow */
+    .select-wrapper {
+      position: relative;
+    }
+
+    .select-wrapper::after {
+      content: '';
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 0;
+      height: 0;
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-top: 6px solid var(--gray-400);
+      pointer-events: none;
+      transition: border-color var(--transition);
+    }
+
+    .select-wrapper:hover::after {
+      border-top-color: var(--pink-400);
+    }
+
+    .field select {
+      cursor: pointer;
+      padding-right: 40px;
+    }
+
+    /* Date input icon fix */
+    .field input[type="date"] {
+      cursor: pointer;
+    }
+
+    .field input[type="date"]::-webkit-calendar-picker-indicator {
+      opacity: 0.5;
+      cursor: pointer;
+      transition: opacity var(--transition);
+    }
+
+    .field input[type="date"]::-webkit-calendar-picker-indicator:hover {
+      opacity: 1;
+    }
+
+    /* ===== Error State ===== */
+    .field.error input {
+      border-color: #ef4444;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+    }
+
+    .field .error-msg {
+      display: none;
+      font-size: 0.75rem;
+      color: #ef4444;
+      margin-top: 6px;
+      font-weight: 500;
+    }
+
+    .field.error .error-msg {
+      display: block;
+      animation: shake 0.4s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-4px); }
+      40% { transform: translateX(4px); }
+      60% { transform: translateX(-3px); }
+      80% { transform: translateX(3px); }
+    }
+
+    /* ===== Primary Button ===== */
+    .btn-primary {
+      width: 100%;
+      height: 54px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--white);
+      background: linear-gradient(135deg, var(--pink-400) 0%, var(--pink-500) 50%, var(--pink-600) 100%);
+      border: none;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform var(--transition), box-shadow var(--transition), filter var(--transition);
+      box-shadow: 0 4px 16px rgba(236, 72, 130, 0.3);
+      animation: fieldSlide 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.35s both;
+      letter-spacing: 0.01em;
+    }
+
+    .btn-primary::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.2) 0%, transparent 50%);
+      opacity: 0;
+      transition: opacity var(--transition);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 24px rgba(236, 72, 130, 0.4);
+    }
+
+    .btn-primary:hover::before {
+      opacity: 1;
+    }
+
+    .btn-primary:active {
+      transform: translateY(0) scale(0.98);
+      box-shadow: 0 2px 8px rgba(236, 72, 130, 0.3);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    /* ===== Helper Text ===== */
+    .helper-text {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--gray-400);
+      margin-top: 14px;
+      animation: fieldSlide 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.45s both;
+    }
+
+    /* ===== Success Toast ===== */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: var(--white);
+      border: 1px solid var(--pink-200);
+      border-radius: var(--radius-md);
+      padding: 14px 24px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--gray-700);
+      box-shadow: var(--shadow-lg);
+      z-index: 1000;
+      opacity: 0;
+      transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.5s ease;
+      white-space: nowrap;
+      backdrop-filter: blur(12px);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ===== Footer ===== */
+    .footer {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 0.7rem;
+      color: var(--gray-300);
+      animation: fieldSlide 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.55s both;
+    }
+
+    /* ===== Loading Spinner ===== */
+    .spinner {
+      display: inline-block;
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid rgba(255, 255, 255, 0.3);
+      border-top-color: var(--white);
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      vertical-align: middle;
+      margin-right: 8px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 380px) {
+      .card {
+        padding: 28px 20px 24px;
+      }
+
+      .header h1 {
+        font-size: 1.3rem;
+      }
+    }
+
+    @media (min-width: 768px) {
+      body {
+        padding: 40px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="card" role="main">
+    <!-- Header -->
+    <header class="header">
+      <span class="header-icon" aria-hidden="true">🌸</span>
+      <h1>Period Tracker</h1>
+      <p>Predict &amp; plan your upcoming cycles</p>
+    </header>
+
+    <div class="divider"></div>
+
+    <!-- Form -->
+    <form id="trackerForm" autocomplete="off" novalidate>
+      <!-- Date Picker -->
+      <div class="field" id="dateField">
+        <label for="lastPeriodDate">Last period date</label>
+        <input
+          type="date"
+          id="lastPeriodDate"
+          name="lastPeriodDate"
+          required
+          aria-required="true"
+          aria-describedby="dateError"
+        />
+        <span class="error-msg" id="dateError" role="alert">Please select your last period date</span>
+      </div>
+
+      <!-- Cycle Length -->
+      <div class="field">
+        <label for="cycleLength">Cycle length</label>
+        <div class="select-wrapper">
+          <select id="cycleLength" name="cycleLength" aria-label="Select cycle length in days">
+            <option value="21">21 days</option>
+            <option value="28" selected>28 days</option>
+            <option value="30">30 days</option>
+            <option value="32">32 days</option>
+            <option value="35">35 days</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Submit Button -->
+      <button type="submit" class="btn-primary" id="submitBtn">
+        📅 Add to Google Calendar
+      </button>
+
+      <p class="helper-text">Creates 6 upcoming cycle predictions</p>
+    </form>
+
+    <div class="footer">Powered by LINE LIFF</div>
+  </main>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // =============================================
+    // 🔧 LIFF Initialization
+    // =============================================
+    // ⚠️ Replace 'YOUR_LIFF_ID_HERE' with your actual LIFF ID
+    const LIFF_ID = 'YOUR_LIFF_ID_HERE';
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initLiff();
+      initForm();
+    });
+
+    async function initLiff() {
+      try {
+        await liff.init({ liffId: LIFF_ID });
+        console.log('LIFF initialized successfully');
+
+        if (!liff.isLoggedIn()) {
+          // Optionally auto-login:
+          // liff.login();
+        }
+      } catch (err) {
+        console.warn('LIFF init failed:', err.message);
+        // App still works without LIFF — calendar links are standalone
+      }
+    }
+
+    // =============================================
+    // 📋 Form Logic
+    // =============================================
+    function initForm() {
+      const form = document.getElementById('trackerForm');
+      const dateInput = document.getElementById('lastPeriodDate');
+      const dateField = document.getElementById('dateField');
+
+      // Set max date to today
+      const today = new Date().toISOString().split('T')[0];
+      dateInput.setAttribute('max', today);
+
+      // Clear error on input
+      dateInput.addEventListener('input', () => {
+        dateField.classList.remove('error');
+      });
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        handleSubmit();
+      });
+    }
+
+    function handleSubmit() {
+      const dateInput = document.getElementById('lastPeriodDate');
+      const dateField = document.getElementById('dateField');
+      const submitBtn = document.getElementById('submitBtn');
+
+      // Validate
+      if (!dateInput.value) {
+        dateField.classList.add('error');
+        dateInput.focus();
+        return;
+      }
+
+      dateField.classList.remove('error');
+
+      // Show loading state
+      const originalText = submitBtn.innerHTML;
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<span class="spinner"></span> Opening calendars…';
+
+      const cycleLength = parseInt(document.getElementById('cycleLength').value, 10);
+      const lastDate = new Date(dateInput.value + 'T00:00:00');
+
+      // Generate 6 predicted cycle dates
+      const events = [];
+      let nextDate = new Date(lastDate);
+
+      for (let i = 0; i < 6; i++) {
+        nextDate = new Date(nextDate.getTime() + cycleLength * 24 * 60 * 60 * 1000);
+        events.push(new Date(nextDate));
+      }
+
+      // Open each event in Google Calendar
+      let opened = 0;
+      events.forEach((eventDate, index) => {
+        setTimeout(() => {
+          const url = buildCalendarURL(eventDate);
+          window.open(url, '_blank');
+          opened++;
+
+          if (opened === events.length) {
+            // Reset button
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalText;
+            showToast('✅ 6 events ready to save in Google Calendar');
+          }
+        }, index * 400); // Stagger to avoid popup blocking
+      });
+    }
+
+    // =============================================
+    // 📅 Google Calendar URL Builder
+    // =============================================
+    function buildCalendarURL(date) {
+      const dateStr = formatDateYMD(date);
+
+      const params = new URLSearchParams({
+        action: 'TEMPLATE',
+        text: '🌸 Predicted Period',
+        dates: `${dateStr}/${dateStr}`,
+        details: 'Generated from LIFF Period Tracker',
+      });
+
+      return `https://www.google.com/calendar/render?${params.toString()}`;
+    }
+
+    function formatDateYMD(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}${m}${d}`;
+    }
+
+    // =============================================
+    // 🔔 Toast Notification
+    // =============================================
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3500);
+    }
+  </script>
+</body>
+</html>
