@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="description" content="Period Tracker - Predict your next cycles and sync with Google Calendar via LINE LIFF" />
+  <meta name="description" content="Period Tracker - Smart predictions for irregular cycles with health risk assessment" />
   <title>🌸 Period Tracker</title>
 
   <!-- LINE LIFF SDK -->
@@ -12,15 +12,10 @@
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <style>
-    /* ===== CSS Reset & Base ===== */
-    *, *::before, *::after {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
     :root {
       --pink-50: #fef1f6;
@@ -33,6 +28,18 @@
       --purple-50: #faf5ff;
       --purple-100: #f0e4ff;
       --purple-200: #e2ccff;
+      --green-50: #f0fdf4;
+      --green-100: #dcfce7;
+      --green-500: #22c55e;
+      --green-600: #16a34a;
+      --amber-50: #fffbeb;
+      --amber-100: #fef3c7;
+      --amber-500: #f59e0b;
+      --amber-600: #d97706;
+      --red-50: #fef2f2;
+      --red-100: #fee2e2;
+      --red-500: #ef4444;
+      --red-600: #dc2626;
       --gray-50: #fafafa;
       --gray-100: #f5f5f5;
       --gray-200: #e5e5e5;
@@ -43,576 +50,1093 @@
       --gray-700: #404040;
       --gray-800: #262626;
       --white: #ffffff;
-      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
-      --shadow-md: 0 4px 16px rgba(236, 72, 130, 0.08), 0 2px 8px rgba(0, 0, 0, 0.04);
-      --shadow-lg: 0 8px 32px rgba(236, 72, 130, 0.12), 0 4px 16px rgba(0, 0, 0, 0.06);
-      --shadow-glow: 0 0 40px rgba(236, 72, 130, 0.15);
       --radius-sm: 10px;
-      --radius-md: 16px;
+      --radius-md: 14px;
       --radius-lg: 20px;
-      --radius-xl: 28px;
       --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
-    html {
-      font-size: 16px;
-      -webkit-text-size-adjust: 100%;
-    }
+    html { font-size: 16px; -webkit-text-size-adjust: 100%; }
 
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background: linear-gradient(160deg, var(--pink-50) 0%, var(--purple-50) 40%, var(--pink-100) 100%);
       min-height: 100vh;
       min-height: 100dvh;
       display: flex;
+      flex-direction: column;
       align-items: center;
-      justify-content: center;
-      padding: 20px 16px;
+      padding: 16px 16px 100px;
       color: var(--gray-800);
       -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
     }
 
-    /* ===== Floating Decorative Circles ===== */
-    body::before,
-    body::after {
+    /* Floating orbs */
+    body::before, body::after {
       content: '';
       position: fixed;
       border-radius: 50%;
       z-index: 0;
       pointer-events: none;
     }
-
     body::before {
-      width: 280px;
-      height: 280px;
-      background: radial-gradient(circle, rgba(251, 200, 219, 0.4) 0%, transparent 70%);
-      top: -80px;
-      right: -60px;
+      width: 280px; height: 280px;
+      background: radial-gradient(circle, rgba(251,200,219,0.35) 0%, transparent 70%);
+      top: -80px; right: -60px;
       animation: float 8s ease-in-out infinite;
     }
-
     body::after {
-      width: 200px;
-      height: 200px;
-      background: radial-gradient(circle, rgba(226, 204, 255, 0.35) 0%, transparent 70%);
-      bottom: -40px;
-      left: -40px;
+      width: 200px; height: 200px;
+      background: radial-gradient(circle, rgba(226,204,255,0.3) 0%, transparent 70%);
+      bottom: -40px; left: -40px;
       animation: float 10s ease-in-out infinite reverse;
     }
-
     @keyframes float {
       0%, 100% { transform: translateY(0) scale(1); }
       50% { transform: translateY(-20px) scale(1.05); }
     }
 
-    /* ===== Main Card ===== */
+    /* ===== Card Shell ===== */
     .card {
-      position: relative;
-      z-index: 1;
-      width: 100%;
-      max-width: 420px;
-      background: rgba(255, 255, 255, 0.82);
+      position: relative; z-index: 1;
+      width: 100%; max-width: 440px;
+      background: rgba(255,255,255,0.82);
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
-      border: 1px solid rgba(255, 255, 255, 0.6);
+      border: 1px solid rgba(255,255,255,0.6);
       border-radius: var(--radius-lg);
-      padding: 36px 28px 32px;
-      box-shadow: var(--shadow-lg), var(--shadow-glow);
-      animation: cardEnter 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+      padding: 28px 22px 24px;
+      box-shadow: 0 8px 32px rgba(236,72,130,0.1), 0 4px 16px rgba(0,0,0,0.05);
+      animation: cardIn 0.6s cubic-bezier(0.16,1,0.3,1) both;
+      margin-bottom: 16px;
     }
-
-    @keyframes cardEnter {
-      0% {
-        opacity: 0;
-        transform: translateY(30px) scale(0.97);
-      }
-      100% {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
+    @keyframes cardIn {
+      0% { opacity: 0; transform: translateY(24px) scale(0.97); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
     }
 
     /* ===== Header ===== */
-    .header {
-      text-align: center;
-      margin-bottom: 32px;
+    .header { text-align: center; margin-bottom: 20px; }
+    .header-icon { font-size: 2rem; display: block; margin-bottom: 4px; animation: bloom 2.5s ease-in-out infinite; }
+    @keyframes bloom { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+    .header h1 { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em; }
+    .header .subtitle { font-size: 0.78rem; color: var(--gray-400); margin-top: 4px; }
+
+    .divider { height: 1px; background: linear-gradient(90deg, transparent, var(--pink-200), transparent); margin: 16px 0; }
+
+    /* ===== Tab Navigation ===== */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--gray-100);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      margin-bottom: 20px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 10px 6px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--gray-500);
+      background: transparent;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all var(--transition);
+      white-space: nowrap;
+    }
+    .tab-btn.active {
+      background: var(--white);
+      color: var(--pink-600);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
     }
 
-    .header-icon {
-      font-size: 2.4rem;
-      display: block;
-      margin-bottom: 8px;
-      animation: bloom 2s ease-in-out infinite;
-    }
-
-    @keyframes bloom {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.12); }
-    }
-
-    .header h1 {
-      font-size: 1.5rem;
-      font-weight: 700;
-      color: var(--gray-800);
-      letter-spacing: -0.02em;
-    }
-
-    .header p {
-      font-size: 0.82rem;
-      color: var(--gray-400);
-      margin-top: 6px;
-      font-weight: 400;
-    }
-
-    /* ===== Divider ===== */
-    .divider {
-      height: 1px;
-      background: linear-gradient(90deg, transparent, var(--pink-200), transparent);
-      margin-bottom: 28px;
-    }
-
-    /* ===== Form Fields ===== */
-    .field {
-      margin-bottom: 22px;
-      animation: fieldSlide 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
-    }
-
-    .field:nth-child(1) { animation-delay: 0.15s; }
-    .field:nth-child(2) { animation-delay: 0.25s; }
-
-    @keyframes fieldSlide {
-      0% { opacity: 0; transform: translateY(12px); }
+    /* ===== Tab Content ===== */
+    .tab-content { display: none; animation: fadeSlide 0.35s ease both; }
+    .tab-content.active { display: block; }
+    @keyframes fadeSlide {
+      0% { opacity: 0; transform: translateY(8px); }
       100% { opacity: 1; transform: translateY(0); }
     }
 
+    /* ===== Form Fields ===== */
+    .field { margin-bottom: 18px; }
     .field label {
-      display: block;
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--gray-600);
-      margin-bottom: 8px;
-      letter-spacing: 0.01em;
+      display: block; font-size: 0.78rem; font-weight: 600;
+      color: var(--gray-600); margin-bottom: 6px;
     }
-
-    .field input,
-    .field select {
-      width: 100%;
-      height: 50px;
-      padding: 0 16px;
-      font-family: inherit;
-      font-size: 0.95rem;
-      font-weight: 500;
-      color: var(--gray-800);
-      background: var(--white);
-      border: 1.5px solid var(--gray-200);
-      border-radius: var(--radius-sm);
-      outline: none;
-      transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
-      appearance: none;
-      -webkit-appearance: none;
+    .field input, .field select {
+      width: 100%; height: 48px; padding: 0 14px;
+      font-family: inherit; font-size: 0.9rem; font-weight: 500;
+      color: var(--gray-800); background: var(--white);
+      border: 1.5px solid var(--gray-200); border-radius: var(--radius-sm);
+      outline: none; transition: all var(--transition);
+      appearance: none; -webkit-appearance: none;
     }
-
-    .field input:hover,
-    .field select:hover {
-      border-color: var(--pink-200);
-    }
-
-    .field input:focus,
-    .field select:focus {
+    .field input:focus, .field select:focus {
       border-color: var(--pink-400);
-      box-shadow: 0 0 0 3px rgba(244, 114, 160, 0.12);
-      background: var(--white);
+      box-shadow: 0 0 0 3px rgba(244,114,160,0.12);
     }
-
-    /* Select arrow */
-    .select-wrapper {
-      position: relative;
-    }
-
-    .select-wrapper::after {
-      content: '';
-      position: absolute;
-      right: 16px;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 0;
-      height: 0;
-      border-left: 5px solid transparent;
-      border-right: 5px solid transparent;
-      border-top: 6px solid var(--gray-400);
-      pointer-events: none;
-      transition: border-color var(--transition);
-    }
-
-    .select-wrapper:hover::after {
-      border-top-color: var(--pink-400);
-    }
-
-    .field select {
-      cursor: pointer;
-      padding-right: 40px;
-    }
-
-    /* Date input icon fix */
-    .field input[type="date"] {
-      cursor: pointer;
-    }
-
-    .field input[type="date"]::-webkit-calendar-picker-indicator {
-      opacity: 0.5;
-      cursor: pointer;
-      transition: opacity var(--transition);
-    }
-
-    .field input[type="date"]::-webkit-calendar-picker-indicator:hover {
-      opacity: 1;
-    }
-
-    /* ===== Error State ===== */
-    .field.error input {
-      border-color: #ef4444;
-      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
-    }
-
-    .field .error-msg {
-      display: none;
-      font-size: 0.75rem;
-      color: #ef4444;
-      margin-top: 6px;
-      font-weight: 500;
-    }
-
-    .field.error .error-msg {
-      display: block;
-      animation: shake 0.4s ease;
-    }
-
+    .field.error input { border-color: var(--red-500); box-shadow: 0 0 0 3px rgba(239,68,68,0.1); }
+    .field .error-msg { display: none; font-size: 0.72rem; color: var(--red-500); margin-top: 4px; font-weight: 500; }
+    .field.error .error-msg { display: block; animation: shake 0.35s ease; }
     @keyframes shake {
       0%, 100% { transform: translateX(0); }
-      20% { transform: translateX(-4px); }
-      40% { transform: translateX(4px); }
-      60% { transform: translateX(-3px); }
-      80% { transform: translateX(3px); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
     }
+    .select-wrapper { position: relative; }
+    .select-wrapper::after {
+      content: ''; position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+      border-left: 5px solid transparent; border-right: 5px solid transparent;
+      border-top: 6px solid var(--gray-400); pointer-events: none;
+    }
+    .field select { cursor: pointer; padding-right: 36px; }
+    .field input[type="date"] { cursor: pointer; }
+    .field input[type="date"]::-webkit-calendar-picker-indicator { opacity: 0.5; cursor: pointer; }
 
-    /* ===== Primary Button ===== */
+    /* ===== Buttons ===== */
+    .btn {
+      width: 100%; height: 50px;
+      font-family: inherit; font-size: 0.92rem; font-weight: 600;
+      border: none; border-radius: var(--radius-sm); cursor: pointer;
+      transition: all var(--transition); position: relative; overflow: hidden;
+    }
     .btn-primary {
-      width: 100%;
-      height: 54px;
-      font-family: inherit;
-      font-size: 1rem;
-      font-weight: 600;
       color: var(--white);
-      background: linear-gradient(135deg, var(--pink-400) 0%, var(--pink-500) 50%, var(--pink-600) 100%);
-      border: none;
-      border-radius: var(--radius-sm);
-      cursor: pointer;
-      position: relative;
-      overflow: hidden;
-      transition: transform var(--transition), box-shadow var(--transition), filter var(--transition);
-      box-shadow: 0 4px 16px rgba(236, 72, 130, 0.3);
-      animation: fieldSlide 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.35s both;
-      letter-spacing: 0.01em;
+      background: linear-gradient(135deg, var(--pink-400), var(--pink-500), var(--pink-600));
+      box-shadow: 0 4px 16px rgba(236,72,130,0.3);
     }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(236,72,130,0.4); }
+    .btn-primary:active { transform: translateY(0) scale(0.98); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; }
 
-    .btn-primary::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(135deg, rgba(255,255,255,0.2) 0%, transparent 50%);
-      opacity: 0;
-      transition: opacity var(--transition);
+    .btn-secondary {
+      color: var(--pink-600);
+      background: var(--pink-50);
+      border: 1.5px solid var(--pink-200);
     }
+    .btn-secondary:hover { background: var(--pink-100); }
 
-    .btn-primary:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 24px rgba(236, 72, 130, 0.4);
+    .btn-danger-sm {
+      padding: 6px 12px; font-size: 0.7rem; font-weight: 600;
+      color: var(--red-600); background: var(--red-50); border: 1px solid var(--red-100);
+      border-radius: 6px; cursor: pointer; font-family: inherit;
+      transition: all var(--transition);
     }
+    .btn-danger-sm:hover { background: var(--red-100); }
 
-    .btn-primary:hover::before {
-      opacity: 1;
+    .helper-text { text-align: center; font-size: 0.72rem; color: var(--gray-400); margin-top: 10px; }
+
+    /* ===== Dashboard Stats ===== */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
     }
-
-    .btn-primary:active {
-      transform: translateY(0) scale(0.98);
-      box-shadow: 0 2px 8px rgba(236, 72, 130, 0.3);
-    }
-
-    .btn-primary:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-      transform: none !important;
-    }
-
-    /* ===== Helper Text ===== */
-    .helper-text {
-      text-align: center;
-      font-size: 0.75rem;
-      color: var(--gray-400);
-      margin-top: 14px;
-      animation: fieldSlide 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.45s both;
-    }
-
-    /* ===== Success Toast ===== */
-    .toast {
-      position: fixed;
-      bottom: 24px;
-      left: 50%;
-      transform: translateX(-50%) translateY(100px);
+    .stat-card {
       background: var(--white);
-      border: 1px solid var(--pink-200);
       border-radius: var(--radius-md);
-      padding: 14px 24px;
-      font-size: 0.88rem;
-      font-weight: 500;
-      color: var(--gray-700);
-      box-shadow: var(--shadow-lg);
-      z-index: 1000;
-      opacity: 0;
-      transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.5s ease;
-      white-space: nowrap;
-      backdrop-filter: blur(12px);
-    }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    /* ===== Footer ===== */
-    .footer {
+      padding: 14px;
       text-align: center;
-      margin-top: 20px;
-      font-size: 0.7rem;
-      color: var(--gray-300);
-      animation: fieldSlide 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.55s both;
+      border: 1px solid var(--gray-100);
+      transition: all var(--transition);
     }
+    .stat-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.04); }
+    .stat-value { font-size: 1.5rem; font-weight: 800; color: var(--pink-500); }
+    .stat-label { font-size: 0.68rem; color: var(--gray-500); margin-top: 2px; font-weight: 500; }
+    .stat-card.wide { grid-column: 1 / -1; }
 
-    /* ===== Loading Spinner ===== */
+    /* ===== Prediction Card ===== */
+    .prediction-card {
+      background: linear-gradient(135deg, var(--pink-50), var(--purple-50));
+      border: 1.5px solid var(--pink-200);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+    .prediction-card .label { font-size: 0.72rem; font-weight: 600; color: var(--gray-500); text-transform: uppercase; letter-spacing: 0.05em; }
+    .prediction-card .date { font-size: 1.2rem; font-weight: 700; color: var(--pink-600); margin: 6px 0; }
+    .prediction-card .countdown { font-size: 0.82rem; color: var(--gray-600); font-weight: 500; }
+    .prediction-card .range { font-size: 0.72rem; color: var(--gray-400); margin-top: 4px; }
+
+    /* ===== Risk Assessment ===== */
+    .risk-section { margin-bottom: 16px; }
+    .risk-section h3 { font-size: 0.82rem; font-weight: 700; color: var(--gray-700); margin-bottom: 10px; }
+
+    .risk-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 14px; border-radius: 20px;
+      font-size: 0.78rem; font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .risk-badge.normal { background: var(--green-50); color: var(--green-600); border: 1px solid var(--green-100); }
+    .risk-badge.watch { background: var(--amber-50); color: var(--amber-600); border: 1px solid var(--amber-100); }
+    .risk-badge.concern { background: var(--red-50); color: var(--red-600); border: 1px solid var(--red-100); }
+
+    .risk-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .risk-dot.normal { background: var(--green-500); }
+    .risk-dot.watch { background: var(--amber-500); animation: pulse 1.5s ease infinite; }
+    .risk-dot.concern { background: var(--red-500); animation: pulse 1s ease infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+    .alert-box {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.78rem;
+      line-height: 1.5;
+      margin-bottom: 10px;
+    }
+    .alert-box.info { background: var(--pink-50); border: 1px solid var(--pink-200); color: var(--gray-700); }
+    .alert-box.warning { background: var(--amber-50); border: 1px solid var(--amber-100); color: var(--amber-600); }
+    .alert-box.danger { background: var(--red-50); border: 1px solid var(--red-100); color: var(--red-600); }
+    .alert-box strong { font-weight: 700; }
+    .alert-box ul { margin-top: 6px; padding-left: 16px; }
+    .alert-box li { margin-bottom: 3px; }
+
+    /* ===== Cycle Timeline ===== */
+    .cycle-bar-container { margin-bottom: 16px; }
+    .cycle-bar-label {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.72rem; color: var(--gray-500); margin-bottom: 6px; font-weight: 500;
+    }
+    .cycle-bar-track {
+      height: 8px; background: var(--gray-100); border-radius: 4px; overflow: hidden; position: relative;
+    }
+    .cycle-bar-fill {
+      height: 100%; border-radius: 4px;
+      transition: width 0.8s cubic-bezier(0.16,1,0.3,1);
+    }
+    .cycle-bar-fill.normal { background: linear-gradient(90deg, var(--green-500), #4ade80); }
+    .cycle-bar-fill.watch { background: linear-gradient(90deg, var(--amber-500), #fbbf24); }
+    .cycle-bar-fill.concern { background: linear-gradient(90deg, var(--red-500), #f87171); }
+
+    /* ===== History List ===== */
+    .history-list { list-style: none; }
+    .history-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 14px;
+      background: var(--white);
+      border: 1px solid var(--gray-100);
+      border-radius: var(--radius-sm);
+      margin-bottom: 8px;
+      transition: all var(--transition);
+      animation: fadeSlide 0.3s ease both;
+    }
+    .history-item:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+    .history-item .date-info { display: flex; flex-direction: column; }
+    .history-item .date-text { font-size: 0.88rem; font-weight: 600; color: var(--gray-800); }
+    .history-item .cycle-text { font-size: 0.72rem; color: var(--gray-400); margin-top: 2px; }
+    .history-item .cycle-badge {
+      font-size: 0.68rem; font-weight: 600; padding: 4px 10px;
+      border-radius: 12px;
+    }
+    .cycle-badge.normal { background: var(--green-50); color: var(--green-600); }
+    .cycle-badge.watch { background: var(--amber-50); color: var(--amber-600); }
+    .cycle-badge.concern { background: var(--red-50); color: var(--red-600); }
+
+    .empty-state {
+      text-align: center; padding: 32px 16px;
+      color: var(--gray-400); font-size: 0.85rem;
+    }
+    .empty-state .icon { font-size: 2.5rem; margin-bottom: 10px; display: block; }
+
+    /* ===== Toast ===== */
+    .toast {
+      position: fixed; bottom: 80px; left: 50%; z-index: 1000;
+      transform: translateX(-50%) translateY(60px);
+      background: var(--white); border: 1px solid var(--pink-200);
+      border-radius: var(--radius-md); padding: 12px 20px;
+      font-size: 0.82rem; font-weight: 500; color: var(--gray-700);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+      opacity: 0; transition: all 0.4s cubic-bezier(0.16,1,0.3,1);
+      white-space: nowrap; backdrop-filter: blur(12px);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ===== Bottom Nav (Mobile) ===== */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--gray-200);
+      display: flex; z-index: 100;
+      padding: 6px 0 env(safe-area-inset-bottom, 8px);
+    }
+    .nav-btn {
+      flex: 1; display: flex; flex-direction: column; align-items: center;
+      gap: 2px; padding: 8px 4px;
+      font-family: inherit; font-size: 0.62rem; font-weight: 600;
+      color: var(--gray-400); background: none; border: none;
+      cursor: pointer; transition: color var(--transition);
+    }
+    .nav-btn.active { color: var(--pink-600); }
+    .nav-btn .nav-icon { font-size: 1.25rem; }
+
+    /* ===== Spinner ===== */
     .spinner {
-      display: inline-block;
-      width: 18px;
-      height: 18px;
-      border: 2.5px solid rgba(255, 255, 255, 0.3);
-      border-top-color: var(--white);
-      border-radius: 50%;
-      animation: spin 0.6s linear infinite;
-      vertical-align: middle;
-      margin-right: 8px;
+      display: inline-block; width: 16px; height: 16px;
+      border: 2.5px solid rgba(255,255,255,0.3); border-top-color: white;
+      border-radius: 50%; animation: spin 0.6s linear infinite;
+      vertical-align: middle; margin-right: 6px;
     }
+    @keyframes spin { to { transform: rotate(360deg); } }
 
-    @keyframes spin {
-      to { transform: rotate(360deg); }
+    /* ===== Confirm Modal ===== */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; z-index: 500;
+      background: rgba(0,0,0,0.35);
+      backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+      align-items: center; justify-content: center; padding: 24px;
     }
+    .modal-overlay.show { display: flex; }
+    .modal {
+      background: var(--white); border-radius: var(--radius-lg);
+      padding: 28px 24px; width: 100%; max-width: 340px;
+      text-align: center;
+      box-shadow: 0 16px 48px rgba(0,0,0,0.15);
+      animation: cardIn 0.35s ease both;
+    }
+    .modal h3 { font-size: 1rem; font-weight: 700; margin-bottom: 8px; }
+    .modal p { font-size: 0.82rem; color: var(--gray-500); margin-bottom: 20px; line-height: 1.5; }
+    .modal-actions { display: flex; gap: 10px; }
+    .modal-actions .btn { height: 44px; font-size: 0.85rem; }
 
-    /* ===== Responsive ===== */
+    /* Responsive */
     @media (max-width: 380px) {
-      .card {
-        padding: 28px 20px 24px;
-      }
-
-      .header h1 {
-        font-size: 1.3rem;
-      }
-    }
-
-    @media (min-width: 768px) {
-      body {
-        padding: 40px;
-      }
+      .card { padding: 20px 16px 18px; }
+      .header h1 { font-size: 1.2rem; }
     }
   </style>
 </head>
 
 <body>
-  <main class="card" role="main">
-    <!-- Header -->
+
+  <!-- ===== MAIN CARD ===== -->
+  <div class="card">
     <header class="header">
       <span class="header-icon" aria-hidden="true">🌸</span>
       <h1>Period Tracker</h1>
-      <p>Predict &amp; plan your upcoming cycles</p>
+      <p class="subtitle">Smart predictions for irregular cycles</p>
     </header>
 
     <div class="divider"></div>
 
-    <!-- Form -->
-    <form id="trackerForm" autocomplete="off" novalidate>
-      <!-- Date Picker -->
-      <div class="field" id="dateField">
-        <label for="lastPeriodDate">Last period date</label>
-        <input
-          type="date"
-          id="lastPeriodDate"
-          name="lastPeriodDate"
-          required
-          aria-required="true"
-          aria-describedby="dateError"
-        />
-        <span class="error-msg" id="dateError" role="alert">Please select your last period date</span>
-      </div>
+    <!-- Tab Bar -->
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="dashboard" role="tab" id="tab-dashboard">📊 Dashboard</button>
+      <button class="tab-btn" data-tab="log" role="tab" id="tab-log">➕ Log Period</button>
+      <button class="tab-btn" data-tab="history" role="tab" id="tab-history">📋 History</button>
+    </div>
 
-      <!-- Cycle Length -->
-      <div class="field">
-        <label for="cycleLength">Cycle length</label>
-        <div class="select-wrapper">
-          <select id="cycleLength" name="cycleLength" aria-label="Select cycle length in days">
-            <option value="21">21 days</option>
-            <option value="28" selected>28 days</option>
-            <option value="30">30 days</option>
-            <option value="32">32 days</option>
-            <option value="35">35 days</option>
-          </select>
+    <!-- ==================== DASHBOARD TAB ==================== -->
+    <div class="tab-content active" id="panel-dashboard" role="tabpanel">
+      <div id="dashboardContent"></div>
+    </div>
+
+    <!-- ==================== LOG PERIOD TAB ==================== -->
+    <div class="tab-content" id="panel-log" role="tabpanel">
+      <form id="logForm" autocomplete="off" novalidate>
+        <div class="field" id="logDateField">
+          <label for="logDate">Period start date</label>
+          <input type="date" id="logDate" required aria-required="true" />
+          <span class="error-msg">Please select the period start date</span>
         </div>
-      </div>
 
-      <!-- Submit Button -->
-      <button type="submit" class="btn-primary" id="submitBtn">
-        📅 Add to Google Calendar
-      </button>
+        <div class="field">
+          <label for="logNotes">Notes (optional)</label>
+          <input type="text" id="logNotes" placeholder="e.g. heavy flow, cramps..." style="font-size:0.82rem;" />
+        </div>
 
-      <p class="helper-text">Creates 6 upcoming cycle predictions</p>
-    </form>
+        <button type="submit" class="btn btn-primary" id="logBtn">🌸 Log This Period</button>
+        <p class="helper-text">Date will be saved to your device</p>
+      </form>
 
-    <div class="footer">Powered by LINE LIFF</div>
-  </main>
+      <div class="divider" style="margin:20px 0 16px"></div>
 
-  <!-- Toast Notification -->
+      <!-- Google Calendar section -->
+      <form id="calendarForm" autocomplete="off" novalidate>
+        <div class="field">
+          <label for="calCycleLength">Predict with cycle length</label>
+          <div class="select-wrapper">
+            <select id="calCycleLength">
+              <option value="auto" selected>Auto (from your history)</option>
+              <option value="21">21 days</option>
+              <option value="28">28 days</option>
+              <option value="30">30 days</option>
+              <option value="35">35 days</option>
+              <option value="45">45 days</option>
+              <option value="60">60 days</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-secondary" id="calBtn">📅 Add 6 Predictions to Google Calendar</button>
+        <p class="helper-text">Opens Google Calendar for each predicted date</p>
+      </form>
+    </div>
+
+    <!-- ==================== HISTORY TAB ==================== -->
+    <div class="tab-content" id="panel-history" role="tabpanel">
+      <div id="historyContent"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Delete Confirm Modal -->
+  <div class="modal-overlay" id="deleteModal">
+    <div class="modal">
+      <h3>🗑️ Delete Entry</h3>
+      <p>Remove this period record? This cannot be undone.</p>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="cancelDeleteBtn" style="flex:1">Cancel</button>
+        <button class="btn btn-primary" id="confirmDeleteBtn" style="flex:1;background:linear-gradient(135deg,var(--red-500),var(--red-600))">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="Main navigation">
+    <button class="nav-btn active" data-tab="dashboard"><span class="nav-icon">📊</span>Dashboard</button>
+    <button class="nav-btn" data-tab="log"><span class="nav-icon">➕</span>Log</button>
+    <button class="nav-btn" data-tab="history"><span class="nav-icon">📋</span>History</button>
+  </nav>
+
 
   <script>
     // =============================================
-    // 🔧 LIFF Initialization
+    // 🔧 LIFF Init
     // =============================================
     // ⚠️ Replace 'YOUR_LIFF_ID_HERE' with your actual LIFF ID
     const LIFF_ID = 'YOUR_LIFF_ID_HERE';
 
     document.addEventListener('DOMContentLoaded', () => {
       initLiff();
-      initForm();
+      initApp();
     });
 
     async function initLiff() {
       try {
         await liff.init({ liffId: LIFF_ID });
-        console.log('LIFF initialized successfully');
-
-        if (!liff.isLoggedIn()) {
-          // Optionally auto-login:
-          // liff.login();
-        }
-      } catch (err) {
-        console.warn('LIFF init failed:', err.message);
-        // App still works without LIFF — calendar links are standalone
+        console.log('LIFF initialized');
+      } catch (e) {
+        console.warn('LIFF init failed:', e.message);
       }
     }
 
     // =============================================
-    // 📋 Form Logic
+    // 💾 Local Storage
     // =============================================
-    function initForm() {
-      const form = document.getElementById('trackerForm');
-      const dateInput = document.getElementById('lastPeriodDate');
-      const dateField = document.getElementById('dateField');
+    const STORAGE_KEY = 'period_tracker_data';
 
-      // Set max date to today
-      const today = new Date().toISOString().split('T')[0];
-      dateInput.setAttribute('max', today);
-
-      // Clear error on input
-      dateInput.addEventListener('input', () => {
-        dateField.classList.remove('error');
-      });
-
-      form.addEventListener('submit', (e) => {
-        e.preventDefault();
-        handleSubmit();
-      });
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [];
+        const data = JSON.parse(raw);
+        // Sort newest first
+        return data.sort((a, b) => new Date(b.date) - new Date(a.date));
+      } catch { return []; }
     }
 
-    function handleSubmit() {
-      const dateInput = document.getElementById('lastPeriodDate');
-      const dateField = document.getElementById('dateField');
-      const submitBtn = document.getElementById('submitBtn');
+    function saveData(records) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    }
 
-      // Validate
-      if (!dateInput.value) {
-        dateField.classList.add('error');
-        dateInput.focus();
+    function addRecord(dateStr, notes) {
+      const records = loadData();
+      // Prevent duplicate dates
+      if (records.some(r => r.date === dateStr)) return false;
+      records.push({ date: dateStr, notes: notes || '', id: Date.now() });
+      saveData(records);
+      return true;
+    }
+
+    function deleteRecord(id) {
+      const records = loadData().filter(r => r.id !== id);
+      saveData(records);
+    }
+
+    // =============================================
+    // 🧠 Cycle Analysis Engine
+    // =============================================
+    function analyzesCycles() {
+      const records = loadData();
+      if (records.length < 1) return null;
+
+      // Sort oldest first for calculation
+      const sorted = [...records].sort((a, b) => new Date(a.date) - new Date(b.date));
+      const dates = sorted.map(r => new Date(r.date + 'T00:00:00'));
+
+      // Calculate cycle lengths
+      const cycleLengths = [];
+      for (let i = 1; i < dates.length; i++) {
+        const diff = Math.round((dates[i] - dates[i - 1]) / (1000 * 60 * 60 * 24));
+        if (diff > 0) cycleLengths.push(diff);
+      }
+
+      if (cycleLengths.length === 0) {
+        return {
+          totalRecords: records.length,
+          cycleLengths: [],
+          avgCycle: null,
+          medianCycle: null,
+          minCycle: null,
+          maxCycle: null,
+          stdDev: null,
+          irregularity: 'unknown',
+          riskLevel: 'unknown',
+          lastDate: dates[dates.length - 1],
+          predictedNext: null,
+          predictedRange: null,
+          daysSinceLast: daysBetween(dates[dates.length - 1], new Date()),
+          alerts: [],
+          sorted,
+        };
+      }
+
+      // Stats
+      const avg = cycleLengths.reduce((a, b) => a + b, 0) / cycleLengths.length;
+      const sorted_ = [...cycleLengths].sort((a, b) => a - b);
+      const median = sorted_.length % 2 === 0
+        ? (sorted_[sorted_.length / 2 - 1] + sorted_[sorted_.length / 2]) / 2
+        : sorted_[Math.floor(sorted_.length / 2)];
+      const min = Math.min(...cycleLengths);
+      const max = Math.max(...cycleLengths);
+      const variance = cycleLengths.reduce((sum, v) => sum + (v - avg) ** 2, 0) / cycleLengths.length;
+      const stdDev = Math.sqrt(variance);
+
+      // Recent weighted average (last 3 cycles weighted more)
+      let weightedAvg = avg;
+      if (cycleLengths.length >= 3) {
+        const recent = cycleLengths.slice(-3);
+        const older = cycleLengths.slice(0, -3);
+        const recentAvg = recent.reduce((a, b) => a + b, 0) / recent.length;
+        const olderAvg = older.length > 0 ? older.reduce((a, b) => a + b, 0) / older.length : recentAvg;
+        weightedAvg = recentAvg * 0.7 + olderAvg * 0.3;
+      }
+
+      const lastDate = dates[dates.length - 1];
+      const daysSinceLast = daysBetween(lastDate, new Date());
+
+      // Prediction
+      const predictedNext = new Date(lastDate.getTime() + Math.round(weightedAvg) * 86400000);
+      const margin = Math.max(Math.round(stdDev), 3);
+      const predictedEarly = new Date(lastDate.getTime() + Math.round(weightedAvg - margin) * 86400000);
+      const predictedLate = new Date(lastDate.getTime() + Math.round(weightedAvg + margin) * 86400000);
+
+      // Risk assessment
+      let riskLevel = 'normal';
+      const alerts = [];
+
+      // Check irregularity
+      const cv = (stdDev / avg) * 100; // coefficient of variation
+      let irregularity = 'regular';
+      if (cv > 30 || (max - min) > 20) {
+        irregularity = 'very_irregular';
+      } else if (cv > 15 || (max - min) > 10) {
+        irregularity = 'irregular';
+      }
+
+      // Risk: very long cycles (oligomenorrhea)
+      const hasLongCycles = cycleLengths.some(c => c > 45);
+      const hasVeryLongCycles = cycleLengths.some(c => c > 60);
+
+      // Risk: current gap
+      if (daysSinceLast > Math.round(weightedAvg) + 14) {
+        riskLevel = 'concern';
+        alerts.push({
+          type: 'danger',
+          title: '⚠️ Period is significantly late',
+          text: `It's been ${daysSinceLast} days since your last period (expected around ${Math.round(weightedAvg)} days). This is ${daysSinceLast - Math.round(weightedAvg)} days overdue.`,
+          advice: [
+            'Consider taking a pregnancy test if sexually active',
+            'High stress, weight changes, or illness can delay periods',
+            'Consult a doctor if period is absent for 90+ days',
+          ],
+        });
+      } else if (daysSinceLast > Math.round(weightedAvg) + 7) {
+        riskLevel = 'watch';
+        alerts.push({
+          type: 'warning',
+          title: '🔔 Period may be coming late',
+          text: `It's been ${daysSinceLast} days since your last period. Based on your history, it was expected around day ${Math.round(weightedAvg)}.`,
+          advice: [
+            'This could be normal variation — monitor for a few more days',
+            'Stress, travel, or diet changes can cause delays',
+          ],
+        });
+      }
+
+      // Risk: very irregular history
+      if (irregularity === 'very_irregular') {
+        if (riskLevel === 'normal') riskLevel = 'watch';
+        alerts.push({
+          type: 'warning',
+          title: '📊 Highly irregular cycle pattern',
+          text: `Your cycles range from ${min} to ${max} days (variation: ${Math.round(cv)}%). Cycles between 21-35 days are typical.`,
+          advice: [
+            'Irregular cycles can be caused by PCOS, thyroid issues, or hormonal imbalance',
+            'Track consistently — more data improves predictions',
+            'Consider consulting a gynecologist if cycles are frequently >45 days',
+          ],
+        });
+      }
+
+      // Risk: long cycles (oligomenorrhea)
+      if (hasVeryLongCycles) {
+        riskLevel = 'concern';
+        alerts.push({
+          type: 'danger',
+          title: '🩺 Very long cycles detected (>60 days)',
+          text: 'Having cycles longer than 60 days (oligomenorrhea) may indicate a hormonal issue.',
+          advice: [
+            'Common causes: PCOS, thyroid disorders, excessive exercise, low body weight',
+            'This should be discussed with a healthcare provider',
+            'Hormonal blood tests may be recommended',
+          ],
+        });
+      } else if (hasLongCycles) {
+        if (riskLevel === 'normal') riskLevel = 'watch';
+        alerts.push({
+          type: 'warning',
+          title: '📅 Long cycles detected (>45 days)',
+          text: 'Some of your cycles exceed 45 days, which is longer than the typical 21-35 day range.',
+          advice: [
+            'Occasional long cycles can be normal, especially during stress',
+            'If this is a recurring pattern, consider a medical check-up',
+          ],
+        });
+      }
+
+      // Short cycles
+      const hasShortCycles = cycleLengths.some(c => c < 21);
+      if (hasShortCycles) {
+        if (riskLevel === 'normal') riskLevel = 'watch';
+        alerts.push({
+          type: 'warning',
+          title: '⚡ Short cycles detected (<21 days)',
+          text: 'Some cycles are shorter than 21 days, which may indicate hormonal shifts.',
+          advice: [
+            'Could be related to perimenopause, stress, or hormonal changes',
+            'Monitor for changes in flow intensity as well',
+          ],
+        });
+      }
+
+      // Positive message if normal
+      if (alerts.length === 0) {
+        alerts.push({
+          type: 'info',
+          title: '✅ Cycle looks healthy',
+          text: `Your average cycle is ${Math.round(avg)} days, which is within the normal range (21-35 days).`,
+          advice: ['Keep logging to maintain accurate predictions!'],
+        });
+      }
+
+      return {
+        totalRecords: records.length,
+        cycleLengths,
+        avgCycle: Math.round(avg * 10) / 10,
+        weightedAvg: Math.round(weightedAvg * 10) / 10,
+        medianCycle: Math.round(median * 10) / 10,
+        minCycle: min,
+        maxCycle: max,
+        stdDev: Math.round(stdDev * 10) / 10,
+        irregularity,
+        riskLevel,
+        lastDate,
+        predictedNext,
+        predictedRange: { early: predictedEarly, late: predictedLate },
+        daysSinceLast,
+        daysUntilPredicted: daysBetween(new Date(), predictedNext),
+        alerts,
+        sorted,
+      };
+    }
+
+    function daysBetween(a, b) {
+      return Math.round((b - a) / (1000 * 60 * 60 * 24));
+    }
+
+    // =============================================
+    // 🖼️ Render Dashboard
+    // =============================================
+    function renderDashboard() {
+      const el = document.getElementById('dashboardContent');
+      const analysis = analyzesCycles();
+
+      if (!analysis || analysis.totalRecords === 0) {
+        el.innerHTML = `
+          <div class="empty-state">
+            <span class="icon">📝</span>
+            <p><strong>No period data yet</strong></p>
+            <p style="margin-top:6px;font-size:0.78rem">Log your first period to start tracking</p>
+            <button class="btn btn-primary" style="margin-top:16px;height:44px;max-width:200px;margin-inline:auto;display:block"
+              onclick="switchTab('log')">➕ Log First Period</button>
+          </div>`;
         return;
       }
 
-      dateField.classList.remove('error');
+      const { totalRecords, cycleLengths, avgCycle, weightedAvg, medianCycle, minCycle, maxCycle,
+              stdDev, irregularity, riskLevel, lastDate, predictedNext, predictedRange,
+              daysSinceLast, daysUntilPredicted, alerts } = analysis;
 
-      // Show loading state
-      const originalText = submitBtn.innerHTML;
-      submitBtn.disabled = true;
-      submitBtn.innerHTML = '<span class="spinner"></span> Opening calendars…';
+      const hasCycles = cycleLengths.length > 0;
 
-      const cycleLength = parseInt(document.getElementById('cycleLength').value, 10);
-      const lastDate = new Date(dateInput.value + 'T00:00:00');
+      // Days since progress bar
+      const expectedCycle = hasCycles ? Math.round(weightedAvg) : 28;
+      const progress = Math.min((daysSinceLast / (expectedCycle * 1.3)) * 100, 100);
+      const barClass = daysSinceLast > expectedCycle + 14 ? 'concern' : daysSinceLast > expectedCycle + 7 ? 'watch' : 'normal';
 
-      // Generate 6 predicted cycle dates
-      const events = [];
-      let nextDate = new Date(lastDate);
+      let html = '';
 
-      for (let i = 0; i < 6; i++) {
-        nextDate = new Date(nextDate.getTime() + cycleLength * 24 * 60 * 60 * 1000);
-        events.push(new Date(nextDate));
+      // Current cycle progress
+      html += `
+        <div class="cycle-bar-container">
+          <div class="cycle-bar-label">
+            <span>Day ${daysSinceLast} of current cycle</span>
+            <span>${hasCycles ? `~${expectedCycle} day avg` : 'Need more data'}</span>
+          </div>
+          <div class="cycle-bar-track">
+            <div class="cycle-bar-fill ${barClass}" style="width:${progress}%"></div>
+          </div>
+        </div>`;
+
+      // Prediction card
+      if (hasCycles && predictedNext) {
+        const countdownText = daysUntilPredicted > 0
+          ? `${daysUntilPredicted} days from now`
+          : daysUntilPredicted === 0
+            ? 'Expected today!'
+            : `${Math.abs(daysUntilPredicted)} days overdue`;
+
+        html += `
+          <div class="prediction-card">
+            <div class="label">Next predicted period</div>
+            <div class="date">${formatDisplayDate(predictedNext)}</div>
+            <div class="countdown">${countdownText}</div>
+            <div class="range">Range: ${formatShortDate(predictedRange.early)} — ${formatShortDate(predictedRange.late)}</div>
+          </div>`;
       }
 
-      // Open each event in Google Calendar
+      // Stats
+      html += `<div class="stats-grid">`;
+      html += `<div class="stat-card">
+        <div class="stat-value">${totalRecords}</div>
+        <div class="stat-label">Periods logged</div>
+      </div>`;
+
+      if (hasCycles) {
+        html += `<div class="stat-card">
+          <div class="stat-value">${Math.round(weightedAvg)}<span style="font-size:0.7rem;color:var(--gray-400)">d</span></div>
+          <div class="stat-label">Avg cycle length</div>
+        </div>`;
+        html += `<div class="stat-card">
+          <div class="stat-value">${minCycle}–${maxCycle}<span style="font-size:0.7rem;color:var(--gray-400)">d</span></div>
+          <div class="stat-label">Cycle range</div>
+        </div>`;
+        html += `<div class="stat-card">
+          <div class="stat-value">${stdDev}<span style="font-size:0.7rem;color:var(--gray-400)">d</span></div>
+          <div class="stat-label">Variation (±)</div>
+        </div>`;
+      } else {
+        html += `<div class="stat-card">
+          <div class="stat-value">${daysSinceLast}<span style="font-size:0.7rem;color:var(--gray-400)">d</span></div>
+          <div class="stat-label">Days since last</div>
+        </div>`;
+      }
+      html += `</div>`;
+
+      // Risk section
+      html += `<div class="risk-section">
+        <h3>Health Assessment</h3>
+        <div class="risk-badge ${riskLevel}">
+          <span class="risk-dot ${riskLevel}"></span>
+          ${riskLevel === 'normal' ? 'Looking Good' : riskLevel === 'watch' ? 'Monitor Closely' : 'Consult Doctor'}
+        </div>`;
+
+      for (const alert of alerts) {
+        html += `
+          <div class="alert-box ${alert.type}">
+            <strong>${alert.title}</strong><br/>
+            ${alert.text}
+            ${alert.advice.length ? `<ul>${alert.advice.map(a => `<li>${a}</li>`).join('')}</ul>` : ''}
+          </div>`;
+      }
+
+      html += `</div>`;
+
+      // Irregularity info
+      if (hasCycles && irregularity !== 'regular') {
+        html += `
+          <div class="alert-box info" style="margin-top:8px">
+            <strong>💡 About irregular cycles</strong><br/>
+            Your girlfriend's cycle varies between ${minCycle}–${maxCycle} days.
+            Since she sometimes waits 1-2 months between periods, the predictions use a <strong>weighted average</strong> 
+            that prioritizes her most recent 3 cycles for better accuracy.
+          </div>`;
+      }
+
+      el.innerHTML = html;
+    }
+
+    // =============================================
+    // 📋 Render History
+    // =============================================
+    function renderHistory() {
+      const el = document.getElementById('historyContent');
+      const records = loadData();
+
+      if (records.length === 0) {
+        el.innerHTML = `
+          <div class="empty-state">
+            <span class="icon">📋</span>
+            <p><strong>No records yet</strong></p>
+            <p style="margin-top:6px;font-size:0.78rem">Go to "Log" to add your first period</p>
+          </div>`;
+        return;
+      }
+
+      // Sort oldest first to compute cycle lengths
+      const sorted = [...records].sort((a, b) => new Date(a.date) - new Date(b.date));
+      const cycleLengthMap = {};
+      for (let i = 1; i < sorted.length; i++) {
+        const diff = daysBetween(new Date(sorted[i - 1].date + 'T00:00:00'), new Date(sorted[i].date + 'T00:00:00'));
+        cycleLengthMap[sorted[i].id] = diff;
+      }
+
+      // Render newest first
+      let html = `<ul class="history-list">`;
+      for (const rec of records) {
+        const d = new Date(rec.date + 'T00:00:00');
+        const cycleLen = cycleLengthMap[rec.id];
+        let badgeClass = '';
+        if (cycleLen) {
+          badgeClass = cycleLen > 45 ? 'concern' : cycleLen > 35 ? 'watch' : cycleLen < 21 ? 'watch' : 'normal';
+        }
+
+        html += `
+          <li class="history-item">
+            <div class="date-info">
+              <span class="date-text">${formatDisplayDate(d)}</span>
+              <span class="cycle-text">
+                ${cycleLen ? `Cycle: ${cycleLen} days` : 'First record'}
+                ${rec.notes ? ` · ${rec.notes}` : ''}
+              </span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px">
+              ${cycleLen ? `<span class="cycle-badge ${badgeClass}">${cycleLen}d</span>` : ''}
+              <button class="btn-danger-sm" onclick="promptDelete(${rec.id})">✕</button>
+            </div>
+          </li>`;
+      }
+      html += `</ul>`;
+
+      // Clear all button
+      if (records.length > 1) {
+        html += `<button class="btn btn-secondary" style="margin-top:12px;height:42px;font-size:0.82rem" 
+          onclick="promptClearAll()">🗑️ Clear All Data</button>`;
+      }
+
+      el.innerHTML = html;
+    }
+
+    // =============================================
+    // 🗂️ Tab Switching
+    // =============================================
+    function switchTab(tabId) {
+      // Update tab buttons
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+
+      // Update panels
+      document.querySelectorAll('.tab-content').forEach(p => {
+        p.classList.remove('active');
+        // Re-trigger animation
+        if (p.id === `panel-${tabId}`) {
+          p.classList.add('active');
+          p.style.animation = 'none';
+          p.offsetHeight; // reflow
+          p.style.animation = '';
+        }
+      });
+
+      // Refresh content
+      if (tabId === 'dashboard') renderDashboard();
+      if (tabId === 'history') renderHistory();
+    }
+
+    // =============================================
+    // 📱 App Init
+    // =============================================
+    function initApp() {
+      // Tab buttons
+      document.querySelectorAll('.tab-btn, .nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Log form
+      const logForm = document.getElementById('logForm');
+      const logDate = document.getElementById('logDate');
+      const logField = document.getElementById('logDateField');
+      const logBtn = document.getElementById('logBtn');
+
+      const today = new Date().toISOString().split('T')[0];
+      logDate.setAttribute('max', today);
+      logDate.addEventListener('input', () => logField.classList.remove('error'));
+
+      logForm.addEventListener('submit', e => {
+        e.preventDefault();
+        if (!logDate.value) {
+          logField.classList.add('error');
+          logDate.focus();
+          return;
+        }
+
+        const notes = document.getElementById('logNotes').value.trim();
+        const ok = addRecord(logDate.value, notes);
+
+        if (!ok) {
+          showToast('⚠️ This date is already logged');
+          return;
+        }
+
+        showToast('🌸 Period logged successfully');
+        logDate.value = '';
+        document.getElementById('logNotes').value = '';
+
+        // Brief delay then switch to dashboard
+        setTimeout(() => switchTab('dashboard'), 600);
+      });
+
+      // Calendar form
+      document.getElementById('calendarForm').addEventListener('submit', e => {
+        e.preventDefault();
+        handleCalendar();
+      });
+
+      // Delete modal
+      document.getElementById('cancelDeleteBtn').addEventListener('click', () => {
+        document.getElementById('deleteModal').classList.remove('show');
+      });
+
+      // Render initial
+      renderDashboard();
+    }
+
+    // =============================================
+    // 📅 Google Calendar
+    // =============================================
+    function handleCalendar() {
+      const records = loadData();
+      if (records.length === 0) {
+        showToast('⚠️ Log at least one period first');
+        return;
+      }
+
+      const calBtn = document.getElementById('calBtn');
+      const original = calBtn.innerHTML;
+      calBtn.disabled = true;
+      calBtn.innerHTML = '<span class="spinner"></span> Opening calendars…';
+
+      const selectVal = document.getElementById('calCycleLength').value;
+      let cycleLen;
+      if (selectVal === 'auto') {
+        const analysis = analyzesCycles();
+        cycleLen = analysis && analysis.weightedAvg ? Math.round(analysis.weightedAvg) : 28;
+      } else {
+        cycleLen = parseInt(selectVal, 10);
+      }
+
+      const sorted = [...records].sort((a, b) => new Date(a.date) - new Date(b.date));
+      const lastDate = new Date(sorted[sorted.length - 1].date + 'T00:00:00');
+
+      let nextDate = new Date(lastDate);
       let opened = 0;
-      events.forEach((eventDate, index) => {
+
+      for (let i = 0; i < 6; i++) {
+        nextDate = new Date(nextDate.getTime() + cycleLen * 86400000);
+        const eventDate = new Date(nextDate);
+
         setTimeout(() => {
-          const url = buildCalendarURL(eventDate);
-          window.open(url, '_blank');
+          const dateStr = formatYMD(eventDate);
+          const params = new URLSearchParams({
+            action: 'TEMPLATE',
+            text: '🌸 Predicted Period',
+            dates: `${dateStr}/${dateStr}`,
+            details: `Cycle length: ${cycleLen} days\nGenerated from LIFF Period Tracker`,
+          });
+          window.open(`https://www.google.com/calendar/render?${params.toString()}`, '_blank');
           opened++;
-
-          if (opened === events.length) {
-            // Reset button
-            submitBtn.disabled = false;
-            submitBtn.innerHTML = originalText;
-            showToast('✅ 6 events ready to save in Google Calendar');
+          if (opened === 6) {
+            calBtn.disabled = false;
+            calBtn.innerHTML = original;
+            showToast('✅ 6 events ready in Google Calendar');
           }
-        }, index * 400); // Stagger to avoid popup blocking
-      });
+        }, i * 400);
+      }
     }
 
     // =============================================
-    // 📅 Google Calendar URL Builder
+    // 🗑️ Delete
     // =============================================
-    function buildCalendarURL(date) {
-      const dateStr = formatDateYMD(date);
+    let pendingDeleteId = null;
 
-      const params = new URLSearchParams({
-        action: 'TEMPLATE',
-        text: '🌸 Predicted Period',
-        dates: `${dateStr}/${dateStr}`,
-        details: 'Generated from LIFF Period Tracker',
-      });
-
-      return `https://www.google.com/calendar/render?${params.toString()}`;
+    function promptDelete(id) {
+      pendingDeleteId = id;
+      document.getElementById('deleteModal').classList.add('show');
+      document.getElementById('confirmDeleteBtn').onclick = () => {
+        deleteRecord(id);
+        document.getElementById('deleteModal').classList.remove('show');
+        showToast('🗑️ Record deleted');
+        renderHistory();
+        renderDashboard();
+      };
     }
 
-    function formatDateYMD(date) {
-      const y = date.getFullYear();
-      const m = String(date.getMonth() + 1).padStart(2, '0');
-      const d = String(date.getDate()).padStart(2, '0');
-      return `${y}${m}${d}`;
+    function promptClearAll() {
+      pendingDeleteId = 'all';
+      const modal = document.getElementById('deleteModal');
+      modal.querySelector('h3').textContent = '🗑️ Clear All Data';
+      modal.querySelector('p').textContent = 'Remove ALL period records? This cannot be undone.';
+      modal.classList.add('show');
+      document.getElementById('confirmDeleteBtn').onclick = () => {
+        saveData([]);
+        modal.classList.remove('show');
+        modal.querySelector('h3').textContent = '🗑️ Delete Entry';
+        modal.querySelector('p').textContent = 'Remove this period record? This cannot be undone.';
+        showToast('🗑️ All data cleared');
+        renderHistory();
+        renderDashboard();
+      };
     }
 
     // =============================================
-    // 🔔 Toast Notification
+    // 🔧 Helpers
     // =============================================
-    function showToast(message) {
-      const toast = document.getElementById('toast');
-      toast.textContent = message;
-      toast.classList.add('show');
+    function formatYMD(d) {
+      return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+    }
 
-      setTimeout(() => {
-        toast.classList.remove('show');
-      }, 3500);
+    function formatDisplayDate(d) {
+      return d.toLocaleDateString('en-US', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' });
+    }
+
+    function formatShortDate(d) {
+      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 3000);
     }
   </script>
 </body>
